@@ -1,12 +1,30 @@
 import { useEffect, useRef, useState } from "react"
+import { open } from '@tauri-apps/plugin-dialog';
+import { invoke } from "@tauri-apps/api/core";
 
 export default function Topbar() {
     const [isOpen, setIsOpen] = useState(false);
 
     const toggle = () => setIsOpen(!isOpen);
-    const fileOptions = ["Create Folder", "Create File", "Open Folder", "Open File"]
     const btnRef = useRef(null);
+   
+    const fileOptions = [
+        {label: "Open Folder", action: "open_folder"},
+        {label: "Create Folder", action: "create_folder"},
+        {label: "Create File", action: "create_file"}
+    ];
 
+    const handleAction = async (action: string) => {
+        console.log("clicked", action);
+        switch(action) {
+            case "open_folder":
+               const folder = await open({ directory: true });
+                console.log(folder);
+                break;
+        }
+        setIsOpen(false);
+    }
+    
     useEffect(() => {
         const close = (e: MouseEvent) => {
             if (!btnRef.current) return;
@@ -14,8 +32,8 @@ export default function Topbar() {
                 setIsOpen(false)
             }
         }
-        document.body.addEventListener('mousedown', close);
-        return () => document.body.removeEventListener('mousedown', close)
+        document.body.addEventListener('click', close);
+        return () => document.body.removeEventListener('click', close)
     }, [setIsOpen])
 
     return(
@@ -26,7 +44,13 @@ export default function Topbar() {
                 {isOpen && (
                     <ul className="bg-stone-500 text-white absolute min-w-[180px]">
                         {fileOptions.map((fileO, index) =>
-                            <li key={index} className="text-sm">{fileO}</li>
+                            <li 
+                                key={index} 
+                                onClick={() => handleAction(fileO.action)}
+                                className="text-sm"
+                                >
+                                {fileO.label}
+                            </li>
                     )}
                     </ul>
                 )}
